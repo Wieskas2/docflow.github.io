@@ -35,8 +35,8 @@ $dokumen_hari_ini = $stmt_today->fetchColumn();
 $stmt_users = $pdo->query("SELECT username, last_login FROM users ORDER BY last_login DESC LIMIT 5");
 $recent_users = $stmt_users->fetchAll();
 
-// Ambil dokumen terbaru
-$documents = $pdo->query("SELECT * FROM documents ORDER BY uploaded_at DESC LIMIT 10")->fetchAll();
+// Ambil dokumen terupload
+$documents = $pdo->query("SELECT * FROM documents ORDER BY uploaded_at DESC LIMIT 3")->fetchAll();
 ?>
 
 <!DOCTYPE html>
@@ -118,37 +118,154 @@ $documents = $pdo->query("SELECT * FROM documents ORDER BY uploaded_at DESC LIMI
             <?php unset($_SESSION['notif']); // Hapus notifikasi setelah ditampilkan ?>
         <?php endif; ?>
         
-        <!-- Statistik -->
-        <div class="row g-3 mb-4">
-            <div class="col-md-6">
-                <div class="card p-3 shadow-sm border-start border-primary border-4">
-                    <h6 class="text-muted small">Total Dokumen</h6>
-                    <h3><?= $total_dokumen; ?></h3>
-                </div>
-            </div>
-            <div class="col-md-6">
-                <div class="card p-3 shadow-sm border-start border-info border-4">
-                    <h6 class="text-muted small">Upload Hari Ini</h6>
-                    <h3><?= $dokumen_hari_ini; ?></h3>
+    <!-- Statistik -->
+    <div class="row g-4 mb-4">
+        <!-- TOTAL DOKUMEN-->
+        <div class="col-md-6">
+            <div class="card shadow-sm"
+                style="border:none;
+                        border-radius:18px;
+                        padding:20px;
+                        transition:.3s;
+                        cursor:pointer;">
+                <div class="d-flex align-items-center">
+                    <!-- Icon -->
+                    <div style="
+                        width:70px;
+                        height:70px;
+                        background:#F3ECFF;
+                        border-radius:18px;
+                        display:flex;
+                        justify-content:center;
+                        align-items:center;
+                        margin-right:18px;">
+                        <i class="bi bi-file-earmark-text-fill"
+                        style="font-size:32px;color:#8B5CF6;"></i>
+                    </div>
+                    <!-- Informasi -->
+                    <div>
+                        <h6 style="
+                            color:#6c757d;
+                            margin-bottom:6px;
+                            font-size:16px;">
+                            Total Dokumen
+                        </h6>
+                        <h2 style="
+                            font-weight:bold;
+                            color:#8B5CF6;
+                            margin:0;
+                            font-size:38px;">
+                            <?= $total_dokumen; ?>
+                        </h2>
+                    </div>
                 </div>
             </div>
         </div>
-        
-        <div class="row">
-            <!-- Tabel Dokumen -->
-            <div class="col-md-8">
-                <div class="card shadow-sm p-4">
-                    <h5 class="mb-3">Akses Terkini</h5>
-                    <table class="table table-hover align-middle">
-                        <thead><tr><th>Nama Berkas</th><th>Tanggal</th></tr></thead>
-                        <tbody>
-                            <?php foreach($documents as $doc): ?>
-                            <tr><td><?= htmlspecialchars($doc['filename']); ?></td><td><?= date('d M Y', strtotime($doc['uploaded_at'])); ?></td></tr>
-                            <?php endforeach; ?>
-                        </tbody>
-                    </table>
+        <!-- UPLOAD HARI INI-->
+        <div class="col-md-6">
+            <div class="card shadow-sm"
+                style="border:none;
+                        border-radius:18px;
+                        padding:20px;
+                        transition:.3s;
+                        cursor:pointer;">
+                <div class="d-flex align-items-center">
+                    <!-- Icon -->
+                    <div style="
+                        width:70px;
+                        height:70px;
+                        background:#FFF4E5;
+                        border-radius:18px;
+                        display:flex;
+                        justify-content:center;
+                        align-items:center;
+                        margin-right:18px;">
+                        <i class="bi bi-archive-fill"
+                        style="font-size:32px;color:#F59E0B;"></i>
+                    </div>
+                    <!-- Informasi -->
+                    <div>
+                        <h6 style="
+                            color:#6c757d;
+                            margin-bottom:6px;
+                            font-size:16px;">
+                            Upload Hari Ini
+                        </h6>
+                        <h2 style="
+                            font-weight:bold;
+                            margin:0;
+                            color:#F59E0B;
+                            font-size:38px;">
+                            <?= $dokumen_hari_ini; ?>
+                        </h2>
+                    </div>
                 </div>
             </div>
+        </div>
+    </div>
+        <div class="row">
+            <!-- Tabel Dokumen -->
+<div class="col-md-8">
+    <div class="card shadow-sm border-0"
+         style="border-radius:18px;">
+        <!-- Header -->
+        <div class="d-flex justify-content-between align-items-center p-4 pb-2">
+            <h5 class="fw-bold mb-0">
+                Dokumen Baru Terupload 
+            </h5>
+            <a href="dokumen.php"
+               class="text-decoration-none fw-semibold"
+               style="font-size:14px;">
+                Lihat Semua
+            </a>
+        </div>
+        <div class="px-4 pb-3">
+        <?php foreach($documents as $doc): ?>
+            <?php
+            // icon file
+            $ext = strtolower(pathinfo($doc['filename'], PATHINFO_EXTENSION));
+            if($ext=="pdf"){
+                $icon="bi-file-earmark-pdf-fill";
+                $bg="#FDECEC";
+                $color="#EF4444";
+            }
+
+            ?>
+            <!-- Item Dokumen -->
+            <div class="d-flex justify-content-between align-items-center py-3 border-bottom">
+                <div class="d-flex align-items-center">
+                    <!-- Icon -->
+                    <div style="
+                        width:30px;
+                        height:30px;
+                        border-radius:12px;
+                        background:<?= $bg ?>;
+                        display:flex;
+                        justify-content:center;
+                        align-items:center;
+                        margin-right:15px;">
+                        <i class="bi <?= $icon ?>"
+                           style="font-size:26px;color:<?= $color ?>;"></i>
+                    </div>
+                    <!-- Nama File -->
+                    <div>
+                        <div style="font-weight:600;">
+                            <?= htmlspecialchars($doc['filename']) ?>
+                        </div>
+                        <small class="text-muted">
+                            <?= htmlspecialchars($doc['kategori']) ?>
+                        </small>
+                    </div>
+                </div>
+                <!-- Tanggal -->
+                <small class="text-muted">
+                    <?= date('d M Y',strtotime($doc['uploaded_at'])) ?>
+                </small>
+            </div>
+        <?php endforeach; ?>
+        </div>
+    </div>
+    </div>
             <!-- Status User -->
             <div class="col-md-4">
                 <div class="card shadow-sm p-4">
